@@ -1,0 +1,86 @@
+version: "3.9"
+
+services:
+  mariadb:
+    image: mariadb:11
+    container_name: hornet-mariadb
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MARIADB_MYSQL_LOCALHOST_USER: "1"
+    ports:
+      - "3306:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - hornet-network
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: hornet-rabbitmq
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - hornet-network
+  api:
+    build:
+      context: .
+      dockerfile: ./src/Hornet.Api/Dockerfile
+    container_name: hornet-api
+    env_file: .env
+    restart: unless-stopped
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__Database=Server=mariadb;Database=${DB_NAME};User=${DB_USER};Password=${DB_PASSWORD};
+      - RabbitMQ__Host=rabbitmq
+    ports:
+      - "5001:8080"
+    networks:
+      - hornet-network
+  processor:
+    build:
+      context: .
+      dockerfile: ./src/Hornet.Processor/Dockerfile
+    container_name: hornet-processor
+    restart: unless-stopped
+    env_file: .env
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__Database=Server=mariadb;Database=${DB_NAME};User=${DB_USER};Password=${DB_PASSWORD};
+      - RabbitMQ__Host=rabbitmq
+    networks:
+      - hornet-network
+volumes:
+  mariadb_data:
+  rabbitmq_data:
+networks:
+  hornet-network:
+    driver: bridge
