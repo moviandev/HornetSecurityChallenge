@@ -22,12 +22,9 @@ public static class DatabaseMigrator
             try
             {
                 logger.LogInformation("Attempting to apply migrations (Attempt {Attempt}/{MaxRetries})...", i, maxRetries);
-                
-                // This will create the database and all tables based on migration files
-                await context.Database.MigrateAsync();
-                
+                await context.Database.MigrateAsync();                
                 logger.LogInformation("Migrations applied successfully.");
-                return; // Exit if successful
+                return;
             }
             catch (Exception ex)
             {

@@ -1,4 +1,4 @@
-using Hornet.Processor.Application.Handler;
+using Hornet.Processor.Application.Handlers;
 using Hornet.Contracts;
 using Hornet.Domain.Entities;
 using Hornet.Domain.Repositories;
@@ -24,18 +24,14 @@ public class HashMessageHandlerTests
     [Fact]
     public async Task HandleAsync_ShouldMapMessageToRecordAndSave()
     {
-        // Arrange
         var message = new HashMessage 
         { 
             Sha1 = "6798836511a2130761e05d2f623910c268a73a3c", 
             Date = new DateTime(2026, 02, 24) 
         };
 
-        // Act
         await _sut.HandleAsync(message, CancellationToken.None);
 
-        // Assert
-        // Verify the repository was called with the EXACT same data
         _repoMock.Verify(r => r.SaveHashWithAggregateAsync(
             It.Is<HashRecord>(record => 
                 record.Sha1 == message.Sha1 && 
@@ -47,16 +43,13 @@ public class HashMessageHandlerTests
     [Fact]
     public async Task HandleAsync_WhenRepositoryFails_ShouldLogAndThrow()
     {
-        // Arrange
         var message = new HashMessage { Sha1 = "error-hash", Date = DateTime.UtcNow };
         _repoMock.Setup(r => r.SaveHashWithAggregateAsync(It.IsAny<HashRecord>(), It.IsAny<CancellationToken>()))
                  .ThrowsAsync(new Exception("DB Connection Failed"));
 
-        // Act & Assert
-        // 1. Verify it throws the exception back (so RabbitMQ knows to Nack/DLQ)
+
         await Assert.ThrowsAsync<Exception>(() => _sut.HandleAsync(message, CancellationToken.None));
 
-        // 2. Verify the error was logged
         _loggerMock.Verify(
             x => x.Log(
                 LogLevel.Error,

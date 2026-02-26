@@ -54,7 +54,7 @@ public class RabbitMqConsumer : IRabbitMqConsumer, IAsyncDisposable
         var workers = Enumerable
             .Range(0, DegreeOfParallelism)
             .Select(_ => Task.Factory.StartNew(
-                () => WorkerLoopAsync(workChannel.Reader, onMessageReceived, cancellationToken),
+                () => WorkerLoopAsync(workChannel.Reader, onMessageReceived),
                 cancellationToken,
                 TaskCreationOptions.LongRunning,
                 TaskScheduler.Default))
@@ -76,7 +76,7 @@ public class RabbitMqConsumer : IRabbitMqConsumer, IAsyncDisposable
                     await _channel.BasicNackAsync(ea.DeliveryTag, multiple: false, requeue: false);
                     return;
                 }
-                
+
                 await workChannel.Writer.WriteAsync((message, ea.DeliveryTag), cancellationToken);
             }
             catch (Exception ex)
@@ -106,12 +106,9 @@ public class RabbitMqConsumer : IRabbitMqConsumer, IAsyncDisposable
         await Task.WhenAll(workers);
     }
 
-    private async Task WorkerLoopAsync(
-        ChannelReader<(HashMessage Message, ulong DeliveryTag)> reader,
-        Func<HashMessage, Task> onMessageReceived,
-        CancellationToken cancellationToken)
+    private async Task WorkerLoopAsync(ChannelReader<(HashMessage Message, ulong DeliveryTag)> reader, Func<HashMessage, Task> onMessageReceived)
     {
-        await foreach (var (message, deliveryTag) in reader.ReadAllAsync(cancellationToken))
+        await foreach (var (message, deliveryTag) in reader.ReadAllAsync())
         {
             try
             {

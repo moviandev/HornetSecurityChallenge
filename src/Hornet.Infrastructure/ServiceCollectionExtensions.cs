@@ -18,7 +18,10 @@ public static class ServiceCollectionExtensions
         services.AddDbContext<AppDbContext>(options =>
             options.UseMySql(connectionString, serverVersion));
 
-        services.AddSingleton<IRabbitMqPublisher, RabbitMqPublisher>();
+        services.AddSingleton<IRabbitMqPublisher>(sp =>
+            RabbitMqPublisher.CreateAsync(sp.GetRequiredService<IConfiguration>())
+                .GetAwaiter()
+                .GetResult());        
         services.AddSingleton<IRabbitMqConsumer, RabbitMqConsumer>();
         services.AddScoped<IHashRepository, HashRepository>();
 

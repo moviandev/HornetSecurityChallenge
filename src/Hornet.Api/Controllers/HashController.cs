@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Hornet.Api;
 
 [ApiController]
-[Route("Hashes")]
+[Route("hashes")]
 public class HashController : ControllerBase
 {
     private readonly IHashService _hashService;
@@ -17,7 +17,7 @@ public class HashController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Generate()
     {
-        await _hashService.GenerateAndPublishHashesAsync(40000, 4000);
+        await _hashService.GenerateAndPublishHashesAsync();
         return Accepted(new { message = "Hash generation process successfully queued." });
     }
 

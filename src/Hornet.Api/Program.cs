@@ -1,7 +1,7 @@
 using Hornet.Infrastructure;
 using Hornet.Infrastructure.Data;
 using Hornet.Api.Application.Services;
-using Scalar.AspNetCore; // The stable UI for .NET 10
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -37,7 +37,6 @@ var app = builder.Build();
 
 app.UseCors("AllowAll");
 
-// Run migrations (We know this works now!)
 await app.ApplyMigrationsAsync();
 
 if (app.Environment.IsDevelopment())
@@ -54,7 +53,6 @@ if (app.Environment.IsDevelopment())
 
 app.MapControllers();
 
-// Senior tip: Redirect root to Scalar so the reviewer sees it immediately
 app.MapGet("/", () => Results.Redirect("/scalar/v1"));
 
 app.Run();

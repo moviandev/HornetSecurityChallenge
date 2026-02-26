@@ -10,7 +10,6 @@ public class HashRepositoryTests : IntegrationTestBase
     [Fact]
     public async Task SaveHashWithAggregateAsync_ShouldPersistHashAndIncrementDailyCount()
     {
-        // Arrange
         await using var context = CreateContext();
         await context.Database.EnsureCreatedAsync();
         var repo = new HashRepository(context);
@@ -19,12 +18,9 @@ public class HashRepositoryTests : IntegrationTestBase
         var record1 = new HashRecord { Sha1 = "hash_one", Date = date };
         var record2 = new HashRecord { Sha1 = "hash_two", Date = date };
 
-        // Act
         await repo.SaveHashWithAggregateAsync(record1, CancellationToken.None);
-        // Duplicated Key
         await repo.SaveHashWithAggregateAsync(record2, CancellationToken.None);
 
-        // Assert
         var totalHashes = await context.Hashes.CountAsync();
         Assert.Equal(2, totalHashes);
 
@@ -36,7 +32,6 @@ public class HashRepositoryTests : IntegrationTestBase
     [Fact]
     public async Task GetDailyCountsAsync_ShouldReturnDataInDescendingOrder()
     {
-        // Arrange
         await using var context = CreateContext();
         await context.Database.EnsureCreatedAsync();
         
@@ -48,11 +43,8 @@ public class HashRepositoryTests : IntegrationTestBase
         
         var repo = new HashRepository(context);
 
-        // Act
-        var results = await repo.GetDailyCountsAsync();
-
-        // Assert
-        Assert.Equal(2, results.Count());
-        Assert.Equal(new DateTime(2026, 2, 1), results.First().Date); 
+        var results = (await repo.GetDailyCountsAsync()).ToList();
+        Assert.Equal(2, results.Count);
+        Assert.Equal(new DateTime(2026, 2, 1), results[0].Date);
     }
 }

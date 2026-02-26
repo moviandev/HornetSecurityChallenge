@@ -2,7 +2,7 @@
 using Hornet.Domain.Entities;
 using Hornet.Domain.Repositories;
 
-namespace Hornet.Processor.Application.Handler;
+namespace Hornet.Processor.Application.Handlers;
 
 public class HashMessageHandler : IHashMessageHandler
 {

@@ -1,5 +1,5 @@
 using Hornet.Infrastructure.Messaging.RabbitMQ;
-using Hornet.Processor.Application.Handler;
+using Hornet.Processor.Application.Handlers;
 
 namespace Hornet.Processor;
 
@@ -20,7 +20,7 @@ public class Worker : BackgroundService
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        _logger.LogInformation("Hash Processor Worker started at: {time}", DateTimeOffset.Now);
+        _logger.LogInformation("Hash Processor Worker started at: {time}", DateTimeOffset.UtcNow);
 
         await _consumer.ConsumeAsync(_queueName, async (message) => 
         {

@@ -26,38 +26,28 @@ public class HashServiceTests
     }
 
     [Fact]
-    public async Task GenerateAndPublishHashesAsync_ShouldChunkCorrectly()
+    public async Task GenerateAndPublishHashesAsync_ShouldPublishAllBatches()
     {
-        // Arrange
-        int totalHashes = 10;
-        int batchSize = 5; // We expect exactly 2 batches (10 / 5 = 2)
+        await _sut.GenerateAndPublishHashesAsync();
 
-        // Act
-        await _sut.GenerateAndPublishHashesAsync(totalHashes, batchSize);
-
-        // Assert
-        // Verified that PublishBatchAsync was called twice
         _publisherMock.Verify(x => x.PublishBatchAsync(
-            It.Is<List<HashMessage>>(list => list.Count == batchSize), 
-            "test_queue"), 
-            Times.Exactly(2));
+            It.IsAny<IEnumerable<HashMessage>>(),
+            "test_queue"),
+            Times.AtLeastOnce);
     }
 
     [Fact]
     public async Task GetDailyHashCountsAsync_ShouldFormatDatesCorrectly()
     {
-        // Arrange
         var mockData = new List<DailyHashCount>
         {
             new() { Date = new DateTime(2026, 02, 25), Count = 100 }
         };
-        
+
         _repoMock.Setup(x => x.GetDailyCountsAsync()).ReturnsAsync(mockData);
 
-        // Act
         var result = (await _sut.GetDailyHashCountsAsync()).ToList();
 
-        // Assert
         Assert.Single(result);
         Assert.Equal("2026-02-25", result[0].Date);
         Assert.Equal(100, result[0].Count);

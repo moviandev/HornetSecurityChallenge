@@ -6,5 +6,5 @@ public class HashRecord
 
     public DateTime Date { get; set; }
 
-    public string Sha1 { get; set; } = default!;
+    public required string Sha1 { get; set; }
 }

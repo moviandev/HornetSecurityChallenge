@@ -19,30 +19,25 @@ public class HashControllerTests
     }
 
     [Fact]
-    public async Task Generate_ShouldInvokeServiceWithExactly40000()
+    public async Task Generate_ShouldReturnAccepted_AndInvokeService()
     {
-        // Act
         var result = await _sut.Generate();
 
-        // Assert
         Assert.IsType<AcceptedResult>(result);
-        _serviceMock.Verify(s => s.GenerateAndPublishHashesAsync(40000, 4000), Times.Once);
+        _serviceMock.Verify(s => s.GenerateAndPublishHashesAsync(), Times.Once);
     }
 
     [Fact]
     public async Task GetCounts_ShouldReturnOk_WithDataFromService()
     {
-        // Arrange
         var mockData = new List<DailyHashCountDto> 
         { 
-            new DailyHashCountDto { Date = "2026-02-25", Count = 100 } 
+            new() { Date = "2026-02-25", Count = 100 } 
         };
         _serviceMock.Setup(s => s.GetDailyHashCountsAsync()).ReturnsAsync(mockData);
 
-        // Act
         var result = await _sut.GetCounts();
 
-        // Assert
         var okResult = Assert.IsType<OkObjectResult>(result);
         var hashesProperty = okResult.Value?.GetType().GetProperty("hashes")?.GetValue(okResult.Value);
         Assert.Equal(mockData, hashesProperty);

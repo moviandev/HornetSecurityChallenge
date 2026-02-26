@@ -1,12 +1,12 @@
-# 🐝 Hornet Hash Processor
+# Hornet Hash Processor
 
 A high-performance, distributed hash generation and processing system built with .NET 10, MariaDB, and RabbitMQ.
 
-## 📑 Project Overview
+## Project Overview
 
 This system handles a high-volume workload (40,000 hashes) while strictly adhering to resource constraints. It follows a decoupled architecture where an API (Producer) delegates work to a Worker Processor (Consumer) via a message broker.
 
-## 🧠 System Architecture & Design
+## System Architecture & Design
 
 ### 1. Parallel Processing with 4 Dedicated Threads
 
@@ -28,7 +28,7 @@ With 4 threads writing concurrently to the same aggregate table (`DailyHashCount
 - **Dead Letter Exchange (DLX):** Failed messages are routed to `hashes_queue_error` for inspection rather than being silently dropped or infinitely requeued.
 - **Transactions:** The repository wraps each `HashRecord` insert and `DailyHashCounts` upsert in a single `IDbContextTransaction`, ensuring the aggregate is only incremented if the record is persisted successfully.
 
-## ⚙️ Configuration & Environment
+## Configuration & Environment
 
 The application uses environment variables. A `.env.example` file is included in the root.
 
@@ -37,6 +37,8 @@ The application uses environment variables. A `.env.example` file is included in
 | `DB_PASSWORD` | Root password for the database. |
 | `DB_USER` | User for the database. |
 | `DB_NAME` | Name for the database. |
+| `RABBIT_USER` | Username for rabbitmq dashboard. |
+| `RABBIT_PASS` | Password for rabbitmq dashboard |
 
 ## 🚀 Getting Started
 
@@ -50,7 +52,7 @@ docker compose up --build
 ```
 
 - **API Documentation:** `http://localhost:5001/scalar`
-- **RabbitMQ Dashboard:** `http://localhost:15672` (guest/guest)
+- **RabbitMQ Dashboard:** `http://localhost:15672` (credentials from your .env file)
 
 ### 2. Running Locally (Development)
 
@@ -58,7 +60,7 @@ docker compose up --build
 2. Apply migrations: `dotnet ef database update --project src/Hornet.Infrastructure --startup-project src/Hornet.Api`
 3. Start the services: `dotnet run --project src/Hornet.Api` and `dotnet run --project src/Hornet.Processor`
 
-## 🧪 Testing Suite
+## Testing Suite
 
 - **Unit Tests:** Validates hash generation, service logic, and DTO mapping.
 - **Integration Tests:** Uses **Testcontainers** to spin up a real MariaDB instance and verify the atomic SQL upsert and transaction rollback behaviour.
@@ -66,13 +68,9 @@ docker compose up --build
 dotnet test
 ```
 
-## 🔐 API Reference
+## API Reference
 
 | Method | Endpoint | Description |
 |---|---|---|
 | `POST` | `/hashes` | Generates and queues 40,000 SHA1 hashes. |
 | `GET` | `/hashes` | Returns daily aggregate hash counts. |
-
-## 🙏 Final Thoughts
-
-This solution demonstrates a production-ready approach to asynchronous distributed processing. By combining dedicated worker threads, database-level atomicity, and infrastructure-as-code, the system handles high-load scenarios reliably and efficiently.
