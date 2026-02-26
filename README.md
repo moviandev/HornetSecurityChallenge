@@ -13,7 +13,7 @@ This system handles a high-volume workload (40,000 hashes) while strictly adheri
 The challenge required processing to be limited to 4 concurrent threads.
 
 - **Implementation:** The `RabbitMqConsumer` uses a .NET `Channel<T>` as an internal work queue, with 4 dedicated worker tasks created via `Task.Factory.StartNew` with `TaskCreationOptions.LongRunning`. This instructs the .NET thread pool to allocate a dedicated OS thread per worker rather than borrowing from the shared pool.
-- **Why `Channel<T>` over `SemaphoreSlim`?** A semaphore limits concurrency but still relies on the RabbitMQ callback thread to do the work, which can cause ack/nack race conditions on the shared channel. The `Channel<T>` pattern fully decouples message reception from processing: the RabbitMQ callback simply enqueues the message, and each of the 4 workers independently dequeues, processes, and acknowledges — eliminating shared state contention entirely.
+- **Why `Channel<T>` over `SemaphoreSlim`?** A semaphore limits concurrency but still relies on the RabbitMQ callback thread to do the work, which can cause ack/nack race conditions on the shared channel. The `Channel<T>` pattern fully decouples message reception from processing: the RabbitMQ callback simply enqueues the message, and each of the 4 workers independently dequeues, processes, and acknowledges, eliminating shared state contention entirely.
 - **Back-pressure:** `BasicQos(prefetchCount: 4)` ensures RabbitMQ only delivers 4 unacknowledged messages at a time, naturally matching the number of workers so no message sits waiting in memory.
 
 ### 2. Atomic Persistence (Race Condition Prevention)
