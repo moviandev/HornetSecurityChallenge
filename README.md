@@ -72,5 +72,5 @@ dotnet test
 
 | Method | Endpoint | Description |
 |---|---|---|
-| `POST` | `/hashes` | Generates and queues 40,000 SHA1 hashes. |
+| `POST` | `/hashes` | Generates and queues 40.000 SHA1 hashes. |
 | `GET` | `/hashes` | Returns daily aggregate hash counts. |
