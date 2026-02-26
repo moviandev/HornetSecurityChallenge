@@ -4,7 +4,7 @@ A high-performance, distributed hash generation and processing system built with
 
 ## Project Overview
 
-This system handles a high-volume workload (40,000 hashes) while strictly adhering to resource constraints. It follows a decoupled architecture where an API (Producer) delegates work to a Worker Processor (Consumer) via a message broker.
+This system handles a high-volume workload (40.000 hashes) while strictly adhering to resource constraints. It follows a decoupled architecture where an API (Producer) delegates work to a Worker Processor (Consumer) via a message broker.
 
 ## System Architecture & Design
 
