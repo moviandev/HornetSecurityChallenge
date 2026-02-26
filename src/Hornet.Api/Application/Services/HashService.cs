@@ -42,7 +42,7 @@ public class HashService : IHashService
         await Task.WhenAll(publishTasks);
     }
 
-    public async Task<IEnumerable<object>> GetDailyHashCountsAsync()
+    public async Task<IEnumerable<DailyHashCountDto>> GetDailyHashCountsAsync()
     {
         var counts = await _repository.GetDailyCountsAsync();
 

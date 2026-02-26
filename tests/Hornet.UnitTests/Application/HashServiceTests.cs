@@ -1,5 +1,6 @@
 using Hornet.Api.Application.Services;
 using Hornet.Contracts;
+using Hornet.Domain.Entities;
 using Hornet.Domain.Repositories;
 using Hornet.Infrastructure.Messaging.RabbitMQ;
 using Microsoft.Extensions.Configuration;
@@ -46,18 +47,19 @@ public class HashServiceTests
     public async Task GetDailyHashCountsAsync_ShouldFormatDatesCorrectly()
     {
         // Arrange
-        var mockData = new List<Domain.Entities.DailyHashCount>
+        var mockData = new List<DailyHashCount>
         {
             new() { Date = new DateTime(2026, 02, 25), Count = 100 }
         };
+        
         _repoMock.Setup(x => x.GetDailyCountsAsync()).ReturnsAsync(mockData);
 
         // Act
-        var result = await _sut.GetDailyHashCountsAsync();
+        var result = (await _sut.GetDailyHashCountsAsync()).ToList();
 
         // Assert
-        var first = result.First();
-        var dateProp = first.GetType().GetProperty("date")?.GetValue(first, null);
-        Assert.Equal("2026-02-25", dateProp);
+        Assert.Single(result);
+        Assert.Equal("2026-02-25", result[0].Date);
+        Assert.Equal(100, result[0].Count);
     }
 }

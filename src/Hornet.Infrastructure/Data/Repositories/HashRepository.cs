@@ -33,7 +33,7 @@ public class HashRepository : IHashRepository
                 await _context.SaveChangesAsync(ct);
 
                 var sql = @"
-                    INSERT INTO DailyHashCounts (Date, Count) 
+                    INSERT INTO dailyHashCounts (Date, Count) 
                     VALUES ({0}, 1) 
                     ON DUPLICATE KEY UPDATE Count = Count + 1;";
 

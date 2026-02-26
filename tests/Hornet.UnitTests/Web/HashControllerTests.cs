@@ -1,5 +1,6 @@
 using Hornet.Api;
 using Hornet.Api.Application.Services;
+using Hornet.Contracts;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using Xunit;
@@ -32,7 +33,10 @@ public class HashControllerTests
     public async Task GetCounts_ShouldReturnOk_WithDataFromService()
     {
         // Arrange
-        var mockData = new List<object> { new { date = "2026-02-25", count = 100 } };
+        var mockData = new List<DailyHashCountDto> 
+        { 
+            new DailyHashCountDto { Date = "2026-02-25", Count = 100 } 
+        };
         _serviceMock.Setup(s => s.GetDailyHashCountsAsync()).ReturnsAsync(mockData);
 
         // Act
